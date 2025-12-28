@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang='vi'>
+<head>
+<meta charset='UTF-8'>
+<title>Happy New Year 🎆</title>
+<style>
+html,body{margin:0;background:black;overflow:hidden}
+canvas{position:fixed;inset:0}
+#photo{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+width:260px;height:260px;border-radius:50%;object-fit:cover;
+box-shadow:0 0 30px gold,0 0 80px hotpink;opacity:0;transition:2s}
+#text{position:absolute;top:75%;left:50%;transform:translateX(-50%);
+color:#FFD966;font-size:48px;opacity:0;text-shadow:0 0 30px gold}
+#btn{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);
+padding:12px 26px;border-radius:40px;border:none;font-size:18px;
+background:linear-gradient(45deg,#ffcc00,#ff6699);color:black;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id='c'></canvas>
+<img id='photo'>
+<div id='text'>Chúc cậu năm mới vui vẻ ✨</div>
+<button id='btn'>🔊 Bật nhạc</button>
+<audio id='music' loop></audio>
+
+<script>
+const img=document.getElementById('photo');
+const music=document.getElementById('music');
+const btn=document.getElementById('btn');
+
+const imgFiles=['image.jpg','image.png'];
+const musicFiles=['tet-music.mp3'];
+
+function tryLoad(list,el,type){
+ let i=0;
+ function next(){
+  if(i>=list.length){console.warn(type+' not found');return;}
+  el.src=list[i++];
+ }
+ el.onerror=next;
+ next();
+}
+
+tryLoad(imgFiles,img,'image');
+tryLoad(musicFiles,music,'music');
+
+img.onload=()=>img.style.opacity=1;
+setTimeout(()=>document.getElementById('text').style.opacity=1,5000);
+
+btn.onclick=()=>{music.play();btn.remove();}
+
+// fireworks
+const c=document.getElementById('c'),x=c.getContext('2d');
+function r(){c.width=innerWidth;c.height=innerHeight}r();onresize=r;
+let p=[];
+function boom(){
+ let cx=Math.random()*c.width,cy=Math.random()*c.height*0.6;
+ let col=['red','yellow','cyan','violet'][Math.floor(Math.random()*4)];
+ for(let i=0;i<120;i++)p.push({x:cx,y:cy,vx:Math.cos(i)*3,vy:Math.sin(i)*3,a:1,c:col});
+}
+setInterval(boom,700);
+(function anim(){
+ x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,0,c.width,c.height);
+ p=p.filter(o=>o.a>0);
+ p.forEach(o=>{o.x+=o.vx;o.y+=o.vy;o.a-=.01;
+  x.globalAlpha=o.a;x.fillStyle=o.c;x.fillRect(o.x,o.y,2,2)});
+ requestAnimationFrame(anim);
+})();
+</script>
+</body>
+</html>
